@@ -21,6 +21,7 @@ export default class IncompatibleController extends SettingController {
         private settingName: BooleanSettingKey,
         private forcedValue: any = false,
         private incompatibleValue: any | ((v: any) => boolean) = true,
+        private readonly disabledString?: string,
     ) {
         super();
     }
@@ -37,8 +38,8 @@ export default class IncompatibleController extends SettingController {
         return null; // no override
     }
 
-    public get settingDisabled(): boolean {
-        return this.incompatibleSetting;
+    public get settingDisabled(): boolean|string {
+        return this.incompatibleSetting ? (this.disabledString ?? true) : false;
     }
 
     public get incompatibleSetting(): boolean {

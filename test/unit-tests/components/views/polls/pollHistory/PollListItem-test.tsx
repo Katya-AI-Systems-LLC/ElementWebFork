@@ -7,8 +7,9 @@ Please see LICENSE files in the repository root for full details.
 */
 
 import React from "react";
-import { fireEvent, render } from "jest-matrix-react";
+import { fireEvent, render, waitFor } from "jest-matrix-react";
 import { MatrixEvent } from "matrix-js-sdk/src/matrix";
+import userEvent from "@testing-library/user-event";
 
 import { PollListItem } from "../../../../../../src/components/views/polls/pollHistory/PollListItem";
 import { makePollStartEvent, mockIntlDateTimeFormat, unmockIntlDateTimeFormat } from "../../../../../test-utils";
@@ -49,5 +50,21 @@ describe("<PollListItem />", () => {
         fireEvent.click(getByText("Question?"));
 
         expect(onClick).toHaveBeenCalled();
+    });
+
+    it("shows and hides tooltip on hover", async () => {
+        const { getByRole, getByText } = getComponent();
+        const listItem = getByRole("listitem", { name: "01/01/70 Question?" });
+
+        await userEvent.hover(listItem);
+
+        // Wait for the tooltip to open
+        const questionSpan = getByText("Question?");
+        const tooltip = await waitFor(() => {
+            const tooltip = document.getElementById(questionSpan.getAttribute("aria-labelledby")!);
+            expect(tooltip).toBeVisible();
+            return tooltip;
+        });
+        expect(tooltip).toHaveTextContent("View poll");
     });
 });

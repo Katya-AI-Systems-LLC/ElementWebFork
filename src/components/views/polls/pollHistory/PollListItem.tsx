@@ -22,19 +22,34 @@ interface Props {
 
 export const PollListItem: React.FC<Props> = ({ event, onClick }) => {
     const pollEvent = event.unstableExtensibleEvent as unknown as PollStartEvent;
+    const [showTooltip, setShowTooltip] = React.useState(false);
+
     if (!pollEvent) {
         return null;
     }
     const formattedDate = formatLocalDateShort(event.getTs());
+
     return (
-        <li data-testid={`pollListItem-${event.getId()!}`} className="mx_PollListItem" onClick={onClick}>
-            <Tooltip label={_t("right_panel|poll|view_poll")} placement="top" isTriggerInteractive={false}>
-                <div className="mx_PollListItem_content">
-                    <span>{formattedDate}</span>
-                    <PollIcon className="mx_PollListItem_icon" />
+        <li
+            data-testid={`pollListItem-${event.getId()!}`}
+            className="mx_PollListItem"
+            onClick={onClick}
+            onMouseEnter={() => setShowTooltip(true)}
+            onMouseLeave={() => setShowTooltip(false)}
+            aria-label={`${formattedDate} ${pollEvent.question.text}`}
+        >
+            <div className="mx_PollListItem_content">
+                <span>{formattedDate}</span>
+                <PollIcon className="mx_PollListItem_icon" />
+                <Tooltip
+                    label={_t("right_panel|poll|view_poll")}
+                    placement="top"
+                    isTriggerInteractive={false}
+                    open={showTooltip}
+                >
                     <span className="mx_PollListItem_question">{pollEvent.question.text}</span>
-                </div>
-            </Tooltip>
+                </Tooltip>
+            </div>
         </li>
     );
 };
